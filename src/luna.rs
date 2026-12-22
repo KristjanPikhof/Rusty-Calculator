@@ -121,7 +121,7 @@ pub fn display(p: &Painter, width: f32, text: &str) {
     );
 }
 
-pub fn window(ui: &mut Ui, size: Vec2, title: &str) {
+pub fn window(ui: &mut Ui, size: Vec2, title: &str, logo: TextureId) {
     let w = size.x;
     let p = ui.painter();
     let frame = Rect::from_min_size(Pos2::ZERO, size);
@@ -147,24 +147,7 @@ pub fn window(ui: &mut Ui, size: Vec2, title: &str) {
         rgb(0, 81, 220),
         rgb(0, 121, 255),
     );
-    // Hand-drawn calculator icon.
-    p.rect_filled(rect(8., 8., 11., 15.), 1, rgb(0, 45, 126));
-    p.rect_filled(rect(7., 7., 11., 15.), 1, rgb(202, 220, 239));
-    p.rect_filled(rect(8., 8., 9., 4.), 0, rgb(62, 95, 121));
-    p.rect_filled(rect(9., 9., 7., 2.), 0, rgb(193, 232, 203));
-    for y in 0..3 {
-        for x in 0..3 {
-            p.rect_filled(
-                rect(8. + x as f32 * 3., 13. + y as f32 * 3., 2., 2.),
-                0,
-                if x == 2 {
-                    rgb(218, 74, 40)
-                } else {
-                    rgb(55, 101, 158)
-                },
-            );
-        }
-    }
+    p.image(logo, rect(5., 7., 17., 17.), rect(0., 0., 1., 1.), WHITE);
     for (x, y, color) in [
         (25., 17., rgb(0, 30, 100)),
         (24., 16., WHITE),

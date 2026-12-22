@@ -1,4 +1,4 @@
-# Rusty Calculator
+# <img src="assets/rusty-calculator.png" width="40" alt=""> Rusty Calculator
 
 An unofficial, open-source rebuild of the Windows XP Calculator, written in Rust for fun. Licensed under [MIT](LICENSE). Not affiliated with Microsoft.
 

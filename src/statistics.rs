@@ -9,7 +9,7 @@ impl Desktop {
         };
         let mut close = false;
         let mut load = None;
-        let window = ViewportBuilder::default()
+        let window = app_viewport()
             .with_title("Statistics Box")
             .with_inner_size([278., 192.])
             .with_resizable(false);

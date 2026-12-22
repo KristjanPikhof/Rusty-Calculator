@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
+  <title>Rusty Calculator</title>
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#69beff"/><stop offset=".14" stop-color="#2783ef"/>
+      <stop offset="1" stop-color="#0640aa"/>
+    </linearGradient>
+    <linearGradient id="lcd" x2="0" y2="1">
+      <stop stop-color="#9bcab5"/><stop offset="1" stop-color="#edfff0"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#dce7f3"/>
+    </linearGradient>
+    <linearGradient id="orange" x2="0" y2="1">
+      <stop stop-color="#ff9850"/><stop offset="1" stop-color="#e33c0c"/>
+    </linearGradient>
+    <g id="key">
+      <rect width="20" height="16" rx="4" y="2" fill="#052c74"/>
+      <rect width="20" height="15" rx="4" fill="url(#ivory)"/>
+    </g>
+  </defs>
+  <rect x="14" y="6" width="100" height="118" rx="17" fill="#052962"/>
+  <rect x="15" y="4" width="98" height="115" rx="16" fill="url(#case)" stroke="#0d397e" stroke-width="2"/>
+  <rect x="17" y="6" width="94" height="111" rx="14" fill="none" stroke="#fff" stroke-opacity=".36"/>
+  <rect x="25" y="16" width="78" height="32" rx="6" fill="url(#lcd)" stroke="#082e62" stroke-width="4"/>
+  <path d="M59 23v10h12m0-10v18m7-18h11v9H78v9h11" fill="none" stroke="#143e3f" stroke-width="4" stroke-linejoin="round" stroke-linecap="square"/>
+  <circle cx="96" cy="41" r="2.3" fill="#143e3f"/>
+  <use href="#key" x="25" y="56"/><use href="#key" x="54" y="56"/><use href="#key" x="83" y="56"/>
+  <use href="#key" x="25" y="76"/><use href="#key" x="54" y="76"/>
+  <use href="#key" x="25" y="96"/><use href="#key" x="54" y="96"/>
+  <rect x="83" y="78" width="20" height="36" rx="4" fill="#052c74"/>
+  <rect x="83" y="76" width="20" height="35" rx="4" fill="url(#orange)"/>
+  <path d="M87 90h12m-12 7h12" stroke="#fff" stroke-width="3.5"/>
+</svg>

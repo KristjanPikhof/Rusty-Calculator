@@ -9,6 +9,19 @@ mod statistics;
 use eframe::egui::*;
 use luna::{BLUE, INK, RED, rect};
 use rusty_calculator::Calculator;
+use std::sync::{Arc, LazyLock};
+
+static ICON: LazyLock<Arc<IconData>> = LazyLock::new(|| {
+    eframe::icon_data::from_png_bytes(include_bytes!("../assets/rusty-calculator.png"))
+        .expect("invalid embedded application icon")
+        .into()
+});
+
+fn app_viewport() -> ViewportBuilder {
+    ViewportBuilder::default()
+        .with_app_id(env!("CARGO_PKG_NAME"))
+        .with_icon(Arc::clone(&ICON))
+}
 
 const TITLE: &str = "Rusty Calculator";
 const STANDARD: Vec2 = vec2(260., 260.);
@@ -16,7 +29,7 @@ const SCIENTIFIC: Vec2 = vec2(482., 313.);
 
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
-        viewport: ViewportBuilder::default()
+        viewport: app_viewport()
             .with_inner_size(STANDARD)
             .with_decorations(false)
             .with_resizable(false),
@@ -37,6 +50,7 @@ struct Desktop {
     calc: Calculator,
     selection: usize,
     dialog: Option<help::Dialog>,
+    logo: Option<TextureHandle>,
 }
 
 impl Desktop {
@@ -136,7 +150,14 @@ impl eframe::App for Desktop {
         }
         CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
             let size = self.size();
-            luna::window(ui, size, TITLE);
+            let logo = self.logo.get_or_insert_with(|| {
+                let pixels = ColorImage::from_rgba_unmultiplied(
+                    [ICON.width as usize, ICON.height as usize],
+                    &ICON.rgba,
+                );
+                ctx.load_texture("logo", pixels, TextureOptions::LINEAR)
+            });
+            luna::window(ui, size, TITLE, logo.id());
             self.menu(ui);
             let (x, y) = if self.calc.scientific {
                 (222., 110.)
