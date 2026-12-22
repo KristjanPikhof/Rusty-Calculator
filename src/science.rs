@@ -70,7 +70,7 @@ fn trig(key: &str, x: &Num, angle: &str, inv: bool, hyp: bool) -> Answer {
     };
     let right = std::f64::consts::FRAC_PI_2;
     if inv {
-        if key != "tan" && x.abs() > Num::from(1) {
+        if key != "tan" && x.abs() > 1 {
             return Err(INVALID);
         }
         let v = float(x)?;
@@ -110,7 +110,7 @@ fn dms(x: &Num, inv: bool) -> Answer {
     let minutes = (magnitude - &degrees) * Num::from(from);
     let whole = minutes.with_scale(0);
     let seconds = (minutes - &whole) * Num::from(from);
-    if whole >= Num::from(60) || seconds >= Num::from(60) {
+    if whole >= 60 || seconds >= 60 {
         return Err(INVALID);
     }
     let result = degrees + (whole + seconds / Num::from(to)) / Num::from(to);
