@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod input;
 mod luna;
 mod scientific_panel;
 
@@ -116,6 +117,7 @@ impl Desktop {
 
 impl eframe::App for Desktop {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        self.input(ctx);
         CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
             let size = self.size();
             luna::window(ui, size, TITLE);
