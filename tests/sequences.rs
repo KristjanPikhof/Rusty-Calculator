@@ -1,0 +1,92 @@
+use rusty_calculator::Calculator;
+
+fn run(scientific: bool, keys: &'static str) -> String {
+    let mut calc = Calculator::default();
+    calc.switch(scientific);
+    for key in keys.split_whitespace() {
+        calc.press(key);
+    }
+    calc.display()
+}
+
+#[test]
+fn xp_percent_replaces_the_second_operand() {
+    // Microsoft KB 132984 and Raymond Chen's 2008-01-10 explanation.
+    for (keys, result) in [
+        ("5 0 0 * 5 %", "25."),
+        ("5 0 0 * 5 % =", "12500."),
+        ("7 2 + 5 %", "3.6"),
+        ("7 2 + 5 % =", "75.6"),
+        ("7 2 - 2 0 % + 5 % =", "60.48"),
+    ] {
+        assert_eq!(run(false, keys), result, "{keys}");
+    }
+}
+
+#[test]
+fn editing_memory_and_repeated_operations() {
+    for (keys, result) in [
+        ("1 2 + 3 4 CE 5 =", "17."),
+        ("1 2 3 Backspace", "12."),
+        ("1 2 + 3 Clear 4", "4."),
+        ("2 + 3 = = =", "11."),
+        ("2 + 3 * 4 =", "20."),
+        ("2 + * 5 =", "10."),
+        ("5 * =", "25."),
+        ("0 . 1 + . 2 =", "0.3"),
+        (". 0 5 0", "0.050"),
+        ("4 MS 3 M+ Clear MR", "7."),
+        ("9 sqrt + 4 1/x =", "3.25"),
+    ] {
+        assert_eq!(run(false, keys), result, "{keys}");
+    }
+    let mut calc = Calculator::default();
+    for key in ["4", "2", "MS"] {
+        calc.press(key);
+    }
+    calc.switch(true);
+    assert_eq!(calc.display(), "0.");
+    calc.press("MR");
+    assert_eq!(calc.display(), "42.");
+}
+
+#[test]
+fn errors_latch_until_cleared() {
+    for scientific in [false, true] {
+        assert_eq!(run(scientific, "1 / 0 = 5"), "Cannot divide by zero");
+        assert_eq!(
+            run(scientific, "0 / 0 ="),
+            "Result of function is undefined"
+        );
+        assert_eq!(run(scientific, "1 / 0 = CE 2 + 3 ="), "5.");
+    }
+    assert_eq!(run(false, "1 +/- sqrt"), "Invalid input for function");
+    assert_eq!(run(true, "9 0 tan"), "Invalid input for function");
+}
+
+#[test]
+fn scientific_sequences() {
+    for (keys, result) in [
+        ("2 + 3 * 4 =", "14."),
+        ("( 2 + 3 ) * 4 =", "20."),
+        ("2 * ( 3 + ( 1 + 4 ) ) =", "16."),
+        ("3 0 sin", "0.5"),
+        (". 5 Inv sin", "30."),
+        ("9 Inv x^2", "3."),
+        ("2 7 Inv x^y 3 =", "3."),
+        ("1 Exp 3 +/-", "1.e-3"),
+        ("1 Exp 3 +/- + 1 =", "1.001"),
+        ("Sta 1 Dat 2 Dat 3 Dat Ave", "2."),
+        ("Sta 1 Dat 2 Dat 3 Dat Inv Sum", "14."),
+        ("2 5 5 Hex", "FF"),
+        ("2 5 5 Hex Oct", "377"),
+        ("2 5 5 Hex Bin", "11111111"),
+        ("Hex Byte F F + 1 =", "0"),
+        ("Hex Word F F F F * 2 =", "FFFE"),
+        ("Hex C Dec", "12."),
+        ("Bin 1 2 0 3", "10"),
+        ("Hex Byte 0 Not", "FF"),
+    ] {
+        assert_eq!(run(true, keys), result, "{keys}");
+    }
+}
