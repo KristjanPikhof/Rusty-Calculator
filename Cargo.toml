@@ -5,6 +5,12 @@ edition = "2024"
 license = "MIT"
 description = "Rusty Calculator — Windows XP-style Standard and Scientific calculator"
 
+[package.metadata.bundle]
+name = "Rusty Calculator"
+identifier = "org.rusty-calculator.app"
+category = "Utility"
+icon = ["assets/RustyCalculator.icns", "assets/rusty-calculator.png"]
+
 [dependencies]
 bigdecimal = "0.4.11"
 eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
