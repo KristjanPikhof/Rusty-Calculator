@@ -8,22 +8,14 @@ pub fn format_number(value: &Num, scientific: bool) -> String {
     let exponent = n.digits() as i64 - n.fractional_digit_count() - 1;
     if scientific || !(-31..32).contains(&exponent) {
         if n.is_zero() {
-            return "0.e+0".into();
+            return "0e+0".into();
         }
         let notation = n.to_scientific_notation();
         let mantissa = notation.split_once('e').unwrap().0;
-        let point = if mantissa.contains('.') { "" } else { "." };
-        format!("{mantissa}{point}e{exponent:+}")
+        format!("{mantissa}e{exponent:+}")
     } else {
-        with_point(n.to_plain_string())
+        n.to_plain_string()
     }
-}
-
-pub fn with_point(mut text: String) -> String {
-    if !text.contains('.') {
-        text.push('.');
-    }
-    text
 }
 
 pub fn group(text: &str, base: u32) -> String {
@@ -47,12 +39,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn display_preserves_decimal_precision_and_trailing_point() {
+    fn display_omits_unneeded_decimal_points() {
         for (input, expected) in [
-            ("42", "42."),
-            ("0.00", "0."),
+            ("42", "42"),
+            ("0.00", "0"),
             ("-1.234e45", "-1.234e+45"),
-            ("1e-40", "1.e-40"),
+            ("1e-40", "1e-40"),
         ] {
             assert_eq!(format_number(&input.parse().unwrap(), false), expected);
         }

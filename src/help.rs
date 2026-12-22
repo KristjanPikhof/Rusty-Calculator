@@ -35,7 +35,7 @@ impl Dialog {
                         }
                         Self::Topics => {
                             ui.label("Use View to switch between Standard and Scientific.");
-                            ui.label("The dot marks the decimal point, even on whole numbers.");
+                            ui.label("Press the decimal key to enter a fraction, such as 0.5.");
                             ui.label("Enter = result     F9 = change sign\nEsc = clear         Delete = clear entry");
                             ui.label("In Scientific, press Sta to open the statistics box and Dat to add a value.");
                         }

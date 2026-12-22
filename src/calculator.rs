@@ -53,13 +53,7 @@ impl Calculator {
             return message.into();
         }
         let text = if let Some(entry) = &self.entry {
-            if self.base != 10 {
-                entry.clone()
-            } else if let Some((mantissa, exponent)) = entry.split_once('e') {
-                format!("{}e{exponent}", display::with_point(mantissa.into()))
-            } else {
-                display::with_point(entry.clone())
-            }
+            entry.clone()
         } else if self.base == 10 {
             display::format_number(&self.value, self.exponential)
         } else {
@@ -247,6 +241,9 @@ impl Calculator {
                     .clone()
                     .unwrap_or_else(|| display::format_number(&self.value, false));
                 if !text.contains('e') {
+                    if text.ends_with('.') {
+                        text.pop();
+                    }
                     text.push_str("e+0");
                     self.set_entry(text);
                 }

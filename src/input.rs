@@ -159,7 +159,7 @@ mod tests {
         assert_eq!(app.calc.display(), "75.6");
         app.calc.switch(true);
         app.type_keys("(2+3)*4=");
-        assert_eq!(app.calc.display(), "20.");
+        assert_eq!(app.calc.display(), "20");
         app.type_keys("30s");
         assert_eq!(app.calc.display(), "0.5");
         app.calc.press("Hex");

@@ -29,9 +29,9 @@ install -Dm644 assets/rusty-calculator.png "$data/icons/hicolor/256x256/apps/rus
 
 ## Try it
 
-- **View → Standard** evaluates each step immediately. `2 + 3 * 4 =` gives `20.`
-- **View → Scientific** respects precedence. The same keys give `14.` Use `Inv` and `x^2` for square root, or `Sta` and `Dat` to collect statistics.
-- Like XP, the display keeps a decimal point after whole numbers. `CE` clears the current entry and `C` resets the calculation. Neither clears memory.
+- **View → Standard** evaluates each step immediately. `2 + 3 * 4 =` gives `20`.
+- **View → Scientific** respects precedence. The same keys give `14`. Use `Inv` and `x^2` for square root, or `Sta` and `Dat` to collect statistics.
+- Whole numbers display without a trailing decimal point. `CE` clears the current entry and `C` resets the calculation. Neither clears memory.
 - **F1** opens Help Topics. **Help → About Rusty Calculator** shows the version and license.
 
 | Keys | Action |
@@ -47,4 +47,4 @@ install -Dm644 assets/rusty-calculator.png "$data/icons/hicolor/256x256/apps/rus
 
 The display rounds decimal results to 32 significant digits. Some scientific functions, including trigonometry and logarithms, use floating-point math with roughly 15 significant digits. Extreme values, rounding and error cases can differ from XP.
 
-The percentage tests in `tests/sequences.rs` use [Microsoft KB 132984](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/132/984.HTM) and [Raymond Chen’s explanation](https://devblogs.microsoft.com/oldnewthing/20080110-00/?p=23853). For example, `500 * 5 %` displays `25.`, then `=` multiplies 500 by 25 to give `12500.`
+The percentage tests in `tests/sequences.rs` use [Microsoft KB 132984](https://ftp.zx.net.nz/pub/archive/ftp.microsoft.com/MISC/KB/en-us/132/984.HTM) and [Raymond Chen’s explanation](https://devblogs.microsoft.com/oldnewthing/20080110-00/?p=23853). For example, `500 * 5 %` displays `25`, then `=` multiplies 500 by 25 to give `12500`.
