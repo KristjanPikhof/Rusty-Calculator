@@ -77,6 +77,21 @@ fn errors_latch_until_cleared() {
 }
 
 #[test]
+fn statistics_box_gates_data_and_can_recall_a_sample() {
+    let mut calc = Calculator::default();
+    calc.switch(true);
+    assert!(!calc.enabled("Dat"));
+    for key in ["Sta", "4", "Dat", "2", "Dat", "Ave"] {
+        calc.press(key);
+    }
+    assert_eq!(calc.display(), "3.");
+    calc.load_sample(0);
+    assert_eq!(calc.display(), "4.");
+    calc.stats = None;
+    assert!(!calc.enabled("Ave"));
+}
+
+#[test]
 fn scientific_sequences() {
     for (keys, result) in [
         ("2 + 3 * 4 =", "14."),

@@ -77,6 +77,15 @@ impl Calculator {
         }
     }
 
+    pub fn load_sample(&mut self, index: usize) {
+        if let Some(sample) = self.stats.as_ref().and_then(|v| v.get(index)) {
+            self.value = sample.clone();
+            self.entry = None;
+            self.waiting = false;
+            self.expression.fresh_entry();
+        }
+    }
+
     pub fn has_memory(&self) -> bool {
         !self.memory.is_zero()
     }

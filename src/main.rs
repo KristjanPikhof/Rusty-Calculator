@@ -3,6 +3,7 @@
 mod input;
 mod luna;
 mod scientific_panel;
+mod statistics;
 
 use eframe::egui::*;
 use luna::{BLUE, INK, RED, rect};
@@ -33,6 +34,7 @@ fn main() -> eframe::Result {
 #[derive(Default)]
 struct Desktop {
     calc: Calculator,
+    selection: usize,
 }
 
 impl Desktop {
@@ -152,5 +154,6 @@ impl eframe::App for Desktop {
             );
             luna::display(ui.painter(), size.x, &self.calc.display());
         });
+        self.statistics(ctx);
     }
 }
