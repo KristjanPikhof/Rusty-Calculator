@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+mod help;
 mod input;
 mod luna;
 mod scientific_panel;
@@ -35,6 +36,7 @@ fn main() -> eframe::Result {
 struct Desktop {
     calc: Calculator,
     selection: usize,
+    dialog: Option<help::Dialog>,
 }
 
 impl Desktop {
@@ -108,9 +110,15 @@ impl Desktop {
                     ui.checkbox(&mut self.calc.grouping, "Digit grouping");
                 }
                 _ => {
-                    ui.label(TITLE);
-                    ui.label("View changes modes.");
-                    ui.label("C clears; CE clears the entry.");
+                    if ui.button("Help Topics").clicked() {
+                        self.dialog = Some(help::Dialog::Topics);
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui.button("About Rusty Calculator").clicked() {
+                        self.dialog = Some(help::Dialog::About);
+                        ui.close();
+                    }
                 }
             });
         }
@@ -119,7 +127,13 @@ impl Desktop {
 
 impl eframe::App for Desktop {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
-        self.input(ctx);
+        if self.dialog.is_none() {
+            if ctx.input(|i| i.key_pressed(Key::F1)) {
+                self.dialog = Some(help::Dialog::Topics);
+            } else {
+                self.input(ctx);
+            }
+        }
         CentralPanel::default().frame(Frame::NONE).show(ctx, |ui| {
             let size = self.size();
             luna::window(ui, size, TITLE);
@@ -154,6 +168,10 @@ impl eframe::App for Desktop {
             );
             luna::display(ui.painter(), size.x, &self.calc.display());
         });
+        if self.dialog.is_some_and(|dialog| dialog.show(ctx)) {
+            self.dialog = None;
+            ctx.request_repaint();
+        }
         self.statistics(ctx);
     }
 }
