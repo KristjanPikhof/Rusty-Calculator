@@ -2,6 +2,10 @@
 
 An unofficial, open-source rebuild of the Windows XP Calculator, written in Rust for fun. Licensed under [MIT](LICENSE). Not affiliated with Microsoft.
 
+<p align="center">
+  <img src="assets/standard-mode.png" alt="Rusty Calculator in Standard mode showing 0">
+</p>
+
 ## Run
 
 With stable Rust and Cargo, from the project directory:
