@@ -51,6 +51,18 @@ fn editing_memory_and_repeated_operations() {
 }
 
 #[test]
+fn pasting_a_signed_operand_preserves_the_pending_operation() {
+    let mut calc = Calculator::default();
+    calc.press("3");
+    calc.press("*");
+    assert!(calc.paste_number("-1,200.5"));
+    calc.press("=");
+    assert_eq!(calc.display(), "-3601.5");
+    assert!(!calc.paste_number("2+3="));
+    assert!(!calc.paste_number("1e9223372036854775807"));
+}
+
+#[test]
 fn errors_latch_until_cleared() {
     for scientific in [false, true] {
         assert_eq!(run(scientific, "1 / 0 = 5"), "Cannot divide by zero");

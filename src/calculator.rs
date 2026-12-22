@@ -107,6 +107,42 @@ impl Calculator {
         }
     }
 
+    /// Paste a displayed result as one operand rather than treating its sign as subtraction.
+    pub fn paste_number(&mut self, text: &str) -> bool {
+        if self.error.is_some() || text.len() > 4096 {
+            return true;
+        }
+        let compact = text.trim().replace([',', ' '], "");
+        let n = if self.base == 10 {
+            if let Some((_, exponent)) = compact.split_once(['e', 'E'])
+                && !exponent
+                    .parse::<i32>()
+                    .is_ok_and(|e| e.unsigned_abs() <= 9999)
+            {
+                return false;
+            }
+            let Ok(n) = compact.parse::<Num>() else {
+                return false;
+            };
+            n
+        } else {
+            let Ok(n) = u64::from_str_radix(&compact, self.base) else {
+                return false;
+            };
+            Num::from(n)
+        };
+        match bounded(n, self.bits, self.base != 10) {
+            Ok(value) => {
+                self.value = value;
+                self.entry = None;
+                self.waiting = false;
+                self.expression.fresh_entry();
+            }
+            Err(message) => self.error = Some(message),
+        }
+        true
+    }
+
     fn set_entry(&mut self, text: String) {
         let value = if self.base == 10 {
             let (mantissa, exp) = text.split_once('e').unwrap_or((&text, "0"));
