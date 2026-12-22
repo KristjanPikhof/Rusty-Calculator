@@ -12,6 +12,21 @@ cargo run --locked
 
 The native GUI uses eframe with OpenGL. On Linux it needs a graphical desktop (X11 or Wayland). Run `cargo test --locked` to test the engine and key sequences without a display.
 
+## Desktop icons
+
+Use `cargo build --release --locked` for a native release build on the target OS. Run packaging commands from the repository root.
+
+- **macOS:** With [cargo-bundle](https://github.com/burtonageo/cargo-bundle) available, run `cargo bundle --release --format osx`. Open `target/release/bundle/osx/Rusty Calculator.app` for the Finder and Dock icon. A standalone command-line binary is not a Finder app bundle.
+- **Windows:** Build with the MSVC Rust toolchain and the Windows SDK resource compiler. `target/release/rusty-calculator.exe` includes the icon for Explorer and shortcuts.
+- **Linux:** Install the launcher and icon alongside the release binary, especially for Wayland. For a single user with `~/.local/bin` on the desktop session’s `PATH`:
+
+```sh
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+install -Dm755 target/release/rusty-calculator "$HOME/.local/bin/rusty-calculator"
+install -Dm644 packaging/linux/rusty-calculator.desktop "$data/applications/rusty-calculator.desktop"
+install -Dm644 assets/rusty-calculator.png "$data/icons/hicolor/256x256/apps/rusty-calculator.png"
+```
+
 ## Try it
 
 - **View → Standard** evaluates each step immediately. `2 + 3 * 4 =` gives `20.`

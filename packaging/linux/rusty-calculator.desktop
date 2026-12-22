@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rusty Calculator
+Comment=Standard and scientific calculator in the style of Windows XP
+Exec=rusty-calculator
+Icon=rusty-calculator
+StartupWMClass=rusty-calculator
+Terminal=false
+Categories=Utility;Calculator;
