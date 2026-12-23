@@ -111,7 +111,8 @@ fn shortcut(calc: &Calculator, key: Key, mods: Modifiers) -> Option<&'static str
 impl Desktop {
     pub fn input(&mut self, ctx: &Context) {
         let popup = Popup::is_any_open(ctx);
-        for event in ctx.input(|i| i.events.clone()) {
+        let mut events = ctx.input(|i| i.events.clone()).into_iter().peekable();
+        while let Some(event) = events.next() {
             match event {
                 Event::Copy => ctx.copy_text(self.calc.display()),
                 Event::Paste(text) => {
@@ -127,6 +128,9 @@ impl Desktop {
                     ..
                 } if !popup => {
                     if modifiers.alt && matches!(key, Key::Num1 | Key::Num2) {
+                        // Some platforms emit printable text immediately after the Alt shortcut.
+                        let digit = if key == Key::Num2 { "2" } else { "1" };
+                        events.next_if(|e| matches!(e, Event::Text(text) if text == digit));
                         self.calc.switch(key == Key::Num2);
                         ctx.send_viewport_cmd(ViewportCommand::InnerSize(self.size()));
                     } else if let Some(action) = shortcut(&self.calc, key, modifiers) {
@@ -151,6 +155,34 @@ impl Desktop {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mode_shortcuts_ignore_only_their_paired_digit() {
+        let mut app = Desktop::default();
+        let ctx = Context::default();
+        for (key, digit) in [(Key::Num2, "2"), (Key::Num1, "1")] {
+            let events = vec![
+                Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: Modifiers::ALT,
+                },
+                Event::Text(digit.into()),
+                Event::Text("7".into()),
+            ];
+            let _ = ctx.run(
+                RawInput {
+                    events,
+                    ..Default::default()
+                },
+                |ctx| app.input(ctx),
+            );
+            assert_eq!(app.calc.scientific, key == Key::Num2);
+            assert_eq!(app.calc.display(), "7");
+        }
+    }
 
     #[test]
     fn shortcuts_follow_the_visible_mode_and_base() {
