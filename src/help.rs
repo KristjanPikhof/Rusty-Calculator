@@ -50,3 +50,48 @@ impl Dialog {
         dialog.should_close() || ctx.input(|i| i.key_pressed(Key::Enter))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eframe::App;
+
+    #[test]
+    fn enter_opens_help_and_a_second_press_closes_it() {
+        for tabs in [2, 3] {
+            let ctx = Context::default();
+            let mut app = Desktop::default();
+            let mut frame = eframe::Frame::_new_kittest();
+            let mut step = |key: Option<Key>| {
+                let mut input = RawInput::default();
+                if let Some(key) = key {
+                    input.events.extend([true, false].map(|pressed| Event::Key {
+                        key,
+                        physical_key: None,
+                        pressed,
+                        repeat: false,
+                        modifiers: Modifiers::NONE,
+                    }));
+                }
+                let _ = ctx.run(input, |ctx| app.update(ctx, &mut frame));
+                app.dialog
+            };
+            step(None);
+            ctx.memory_mut(|m| m.request_focus(Id::new("Help")));
+            step(Some(Key::Space));
+            assert!(Popup::is_any_open(&ctx));
+            step(None);
+            // Focus passes through the popup itself before its two menu items.
+            for _ in 0..tabs {
+                step(Some(Key::Tab));
+            }
+            let opened = step(Some(Key::Enter));
+            assert!(!Popup::is_any_open(&ctx));
+            assert!(matches!(
+                (tabs, opened),
+                (2, Some(Dialog::Topics)) | (3, Some(Dialog::About))
+            ));
+            assert!(step(Some(Key::Enter)).is_none());
+        }
+    }
+}

@@ -141,7 +141,8 @@ impl Desktop {
 
 impl eframe::App for Desktop {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
-        if self.dialog.is_none() {
+        let dialog_was_open = self.dialog.is_some();
+        if !dialog_was_open {
             if ctx.input(|i| i.key_pressed(Key::F1)) {
                 self.dialog = Some(help::Dialog::Topics);
             } else {
@@ -189,7 +190,8 @@ impl eframe::App for Desktop {
             );
             luna::display(ui.painter(), size.x, &self.calc.display());
         });
-        if self.dialog.is_some_and(|dialog| dialog.show(ctx)) {
+        // Render immediately, but don't let the menu's Enter press dismiss the new dialog.
+        if self.dialog.is_some_and(|dialog| dialog.show(ctx)) && dialog_was_open {
             self.dialog = None;
             ctx.request_repaint();
         }
