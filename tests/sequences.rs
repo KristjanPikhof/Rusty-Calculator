@@ -143,6 +143,30 @@ fn statistics_box_gates_data_and_can_recall_a_sample() {
 }
 
 #[test]
+fn statistics_recall_uses_the_displayed_integer_without_changing_the_sample() {
+    let mut calc = Calculator::default();
+    calc.switch(true);
+    for key in [
+        "Sta", "1", ".", "5", "Dat", "2", "5", "7", "Dat", "Hex", "2", "*",
+    ] {
+        calc.press(key);
+    }
+    calc.load_sample(0);
+    assert_eq!(calc.display(), "1");
+    calc.press("=");
+    assert_eq!(calc.display(), "2");
+    for key in ["Byte", "2", "/"] {
+        calc.press(key);
+    }
+    calc.load_sample(1);
+    calc.press("=");
+    assert_eq!(calc.display(), "2");
+    calc.press("Dec");
+    calc.load_sample(0);
+    assert_eq!(calc.display(), "1.5");
+}
+
+#[test]
 fn scientific_sequences() {
     for (keys, result) in [
         ("2 + 3 * 4 =", "14"),
