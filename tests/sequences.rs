@@ -71,7 +71,18 @@ fn pasting_a_signed_operand_preserves_the_pending_operation() {
     calc.press("=");
     assert_eq!(calc.display(), "-3601.5");
     assert!(!calc.paste_number("2+3="));
-    assert!(!calc.paste_number("1e9223372036854775807"));
+}
+
+#[test]
+fn oversized_pasted_exponents_are_not_replayed_as_keystrokes() {
+    let mut calc = Calculator::default();
+    for input in ["1e10000", "1E-10000", "1e+9223372036854775808"] {
+        assert!(calc.paste_number(input), "{input}");
+        assert_eq!(calc.display(), "Overflow");
+        calc.press("CE");
+    }
+    assert!(calc.paste_number("1e9999"));
+    assert_eq!(calc.display(), "1e+9999");
 }
 
 #[test]

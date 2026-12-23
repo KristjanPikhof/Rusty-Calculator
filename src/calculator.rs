@@ -117,12 +117,15 @@ impl Calculator {
         }
         let compact = text.trim().replace([',', ' '], "");
         let n = if self.base == 10 {
-            if let Some((_, exponent)) = compact.split_once(['e', 'E'])
-                && !exponent
-                    .parse::<i32>()
-                    .is_ok_and(|e| e.unsigned_abs() <= 9999)
-            {
-                return false;
+            if let Some((_, exponent)) = compact.split_once(['e', 'E']) {
+                let digits = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
+                if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+                    return false;
+                }
+                if !digits.parse::<u32>().is_ok_and(|n| n <= 9999) {
+                    self.error = Some("Overflow");
+                    return true;
+                }
             }
             let Ok(n) = compact.parse::<Num>() else {
                 return false;
