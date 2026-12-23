@@ -74,6 +74,19 @@ fn pasting_a_signed_operand_preserves_the_pending_operation() {
 }
 
 #[test]
+fn unicode_minus_in_pasted_numbers_is_a_sign_not_subtraction() {
+    for (input, expected) in [("−2", "-6"), ("−1,5e−1", "-0.45")] {
+        let mut calc = Calculator::default();
+        calc.press("3");
+        calc.press("*");
+        assert!(calc.paste_number(input));
+        calc.press("=");
+        assert_eq!(calc.display(), expected);
+        assert!(!calc.paste_number("3−2="));
+    }
+}
+
+#[test]
 fn pasting_distinguishes_decimal_commas_from_display_grouping() {
     let mut calc = Calculator::default();
     for (input, expected) in [

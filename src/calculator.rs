@@ -115,7 +115,7 @@ impl Calculator {
         if self.error.is_some() || text.len() > 4096 {
             return true;
         }
-        let mut compact = text.trim().replace(' ', "");
+        let mut compact = text.trim().replace(' ', "").replace('−', "-");
         let n = if self.base == 10 {
             if compact.contains(',') {
                 // Prefer the calculator's own thousands grouping for ambiguous input like 1,234.
