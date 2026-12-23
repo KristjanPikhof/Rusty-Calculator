@@ -115,8 +115,19 @@ impl Calculator {
         if self.error.is_some() || text.len() > 4096 {
             return true;
         }
-        let compact = text.trim().replace([',', ' '], "");
+        let mut compact = text.trim().replace(' ', "");
         let n = if self.base == 10 {
+            if compact.contains(',') {
+                // Prefer the calculator's own thousands grouping for ambiguous input like 1,234.
+                let unsigned = compact.strip_prefix(['+', '-']).unwrap_or(&compact);
+                let mantissa = unsigned.split(['e', 'E']).next().unwrap();
+                let ungrouped = mantissa.replace(',', "");
+                if !mantissa.starts_with('0') && display::group(&ungrouped, 10) == mantissa {
+                    compact.retain(|c| c != ',');
+                } else {
+                    compact = compact.replace(',', ".");
+                }
+            }
             if let Some((_, exponent)) = compact.split_once(['e', 'E']) {
                 let digits = exponent.strip_prefix(['+', '-']).unwrap_or(exponent);
                 if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
@@ -132,6 +143,7 @@ impl Calculator {
             };
             n
         } else {
+            compact.retain(|c| c != ',');
             let Ok(n) = u64::from_str_radix(&compact, self.base) else {
                 return false;
             };

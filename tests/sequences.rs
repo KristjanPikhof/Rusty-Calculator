@@ -74,6 +74,21 @@ fn pasting_a_signed_operand_preserves_the_pending_operation() {
 }
 
 #[test]
+fn pasting_distinguishes_decimal_commas_from_display_grouping() {
+    let mut calc = Calculator::default();
+    for (input, expected) in [
+        ("1,5", "1.5"),
+        ("0,125", "0.125"),
+        ("-1,25E+2", "-125"),
+        ("1,234", "1234"),
+        ("1,234,567.8", "1234567.8"),
+    ] {
+        assert!(calc.paste_number(input), "{input}");
+        assert_eq!(calc.display(), expected, "{input}");
+    }
+}
+
+#[test]
 fn oversized_pasted_exponents_are_not_replayed_as_keystrokes() {
     let mut calc = Calculator::default();
     for input in ["1e10000", "1E-10000", "1e+9223372036854775808"] {
